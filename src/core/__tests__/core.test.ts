@@ -18,6 +18,7 @@ describe('mathEngine', () => {
 
   it('evaluates trigonometry in DEG and RAD modes', () => {
     expect(evaluateExpression('sin(30)', 'DEG').value).toBe('0.5');
+    expect(evaluateExpression('sin(30', 'DEG').value).toBe('0.5');
     expect(evaluateExpression('cos(60)', 'DEG').value).toBe('0.5');
     expect(evaluateExpression('sin(pi / 2)', 'RAD').value).toBe('1');
   });

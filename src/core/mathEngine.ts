@@ -56,6 +56,13 @@ export function normalizeExpression(raw: string): string {
     .replace(/\)\(/g, ')*(')
     .replace(/\)(\d)/g, ')*$1');
 
+  // Auto-close unbalanced opening parentheses (e.g. "sin(30" -> "sin(30)")
+  const openCount = (expr.match(/\(/g) ?? []).length;
+  const closeCount = (expr.match(/\)/g) ?? []).length;
+  if (openCount > closeCount) {
+    expr += ')'.repeat(openCount - closeCount);
+  }
+
   return expr;
 }
 

@@ -85,10 +85,10 @@ export function Converter({ lang, t }: ConverterProps) {
     return DEFAULT_RATES;
   });
 
-  const fetchRates = useCallback(async () => {
+  const fetchRates = useCallback(async (signal?: AbortSignal) => {
     setLoadingRates(true);
     try {
-      const resp = await fetch('/api/rates');
+      const resp = await fetch('/api/rates', { signal });
       if (!resp.ok) throw new Error('HTTP error');
       const data = (await resp.json()) as RatesResponse;
       if (data.rates) {
@@ -96,16 +96,19 @@ export function Converter({ lang, t }: ConverterProps) {
         localStorage.setItem(RATES_STORAGE_KEY, JSON.stringify(data));
       }
     } catch {
-      // Keep cached or fallback rates
+      // Keep cached or fallback rates (or ignore abort)
     } finally {
-      setLoadingRates(false);
+      if (!signal?.aborted) {
+        setLoadingRates(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    if (subTab === 'currency') {
-      fetchRates();
-    }
+    if (subTab !== 'currency') return;
+    const controller = new AbortController();
+    fetchRates(controller.signal);
+    return () => controller.abort();
   }, [subTab, fetchRates]);
 
   const handleCategoryChange = (cat: UnitCategory) => {
@@ -253,7 +256,7 @@ export function Converter({ lang, t }: ConverterProps) {
             </span>
 
             <button
-              onClick={fetchRates}
+              onClick={() => fetchRates()}
               disabled={loadingRates}
               className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline disabled:opacity-50 cursor-pointer"
             >
